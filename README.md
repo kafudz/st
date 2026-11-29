@@ -48,4 +48,22 @@ Feel free to read/copy it, but expect to edit the source (especially `config.h`)
 - Personal fork of upstream st.
 - `config.h` may be tweaked for my setup (fonts, colors, patches).
 - Dragging a selection past the top or bottom edge auto-scrolls the scrollback, so text outside the visible screen can be selected and copied.
+- **Pixel-exact box drawing** (`boxdraw.h`): box drawing (`U+2500-257F`: light,
+  heavy, double, dashed, rounded corners, diagonals), block elements
+  (`U+2580-259F`) and braille (`U+2800-28FF`) are drawn as integer rectangles
+  aligned to the cell grid instead of using font outlines. Lines meet exactly
+  at cell edges (no seams or blur) at every font size, which is what makes TUI
+  borders, `htop`/`btop` graphs, `tree` output and braille plots look sharp.
+- **Crisper text**: no forced FreeType auto-hinter, light hinting, an ordered
+  font fallback chain with Nerd Font symbols (see the comment above `font` in
+  `config.h` for subpixel / hintfull options).
+- **Tokyo Night palette** instead of raw X11 color names (`blue2` is `#0000ee`,
+  which is unreadable on dark backgrounds), a bar cursor, and word delimiters
+  that stop at quotes and brackets on double-click.
+- `Build_Install.sh` works on apt, dnf, pacman, zypper and apk, only installs
+  packages that are missing, uses `sudo` only when the target needs it
+  (`PREFIX=$HOME/.local ./Build_Install.sh` needs none), and runs the tests.
+- `make test` runs the box drawing unit tests (no X server needed);
+  `tests/boxdraw_test show 2554 9 17` prints any glyph as ASCII art.
+- Hardened build flags: `-fstack-protector-strong`, `-z relro -z now`.
 - See the [commit history](https://github.com/kafudz/st/commits/master) for exact changes 

@@ -61,6 +61,7 @@ static void zoomreset(const Arg *);
 static void ttysend(const Arg *);
 
 /* config.h for applying patches and the configuration. */
+#include "boxdraw.h"
 #include "config.h"
 
 /* XEMBED messages */
@@ -133,6 +134,12 @@ typedef struct {
 	FcPattern *pattern;
 } Font;
 
+/* Context handed to xboxfill() while boxdraw() renders one cell. */
+typedef struct {
+	int x, y;	/* top-left corner of the cell in window pixels */
+	Color *col;
+} BoxCtx;
+
 /* Drawing Context */
 typedef struct {
 	Color *col;
@@ -143,6 +150,8 @@ typedef struct {
 
 static inline ushort sixd_to_16bit(int);
 static int xmakeglyphfontspecs(XftGlyphFontSpec *, const Glyph *, int, int, int);
+static int xisboxdraw(Glyph);
+static void xboxfill(void *, int, int, int, int);
 static void xdrawglyphfontspecs(const XftGlyphFontSpec *, Glyph, int, int, int);
 static void xdrawglyph(Glyph, int, int);
 static void xclear(int, int, int, int);
@@ -1314,6 +1323,20 @@ xinit(int cols, int rows)
 		xsel.xtarget = XA_STRING;
 }
 
+static int
+xisboxdraw(Glyph g)
+{
+	return !(g.mode & ATTR_WIDE) && boxdraw_isbox(g.u);
+}
+
+static void
+xboxfill(void *ctx, int x, int y, int w, int h)
+{
+	BoxCtx *b = ctx;
+
+	XftDrawRect(xw.draw, b->col, b->x + x, b->y + y, w, h);
+}
+
 int
 xmakeglyphfontspecs(XftGlyphFontSpec *specs, const Glyph *glyphs, int len, int x, int y)
 {
@@ -1356,6 +1379,21 @@ xmakeglyphfontspecs(XftGlyphFontSpec *specs, const Glyph *glyphs, int len, int x
 				frcflags = FRC_BOLD;
 			}
 			yp = winy + font->ascent;
+		}
+
+		/*
+		 * Box drawing, block and braille glyphs are rendered by
+		 * boxdraw.h.  Keep one spec per cell so run lengths stay
+		 * consistent, but carry the rune instead of a glyph index.
+		 */
+		if (!(mode & ATTR_WIDE) && boxdraw_isbox(rune)) {
+			specs[numspecs].font = font->match;
+			specs[numspecs].glyph = rune;
+			specs[numspecs].x = (short)xp;
+			specs[numspecs].y = (short)yp;
+			xp += runewidth;
+			numspecs++;
+			continue;
 		}
 
 		/* Lookup character index with default font. */
@@ -1475,6 +1513,7 @@ xdrawglyphfontspecs(const XftGlyphFontSpec *specs, Glyph base, int len, int x, i
 	XRenderColor colfg, colbg;
 	XRectangle r;
 	int freefg, freebg, freerevfg, freerevbg, freefaintfg;
+	int i;
 
 	freefg = freebg = freerevfg = freerevbg = freefaintfg = 0;
 
@@ -1601,7 +1640,18 @@ xdrawglyphfontspecs(const XftGlyphFontSpec *specs, Glyph base, int len, int x, i
 	XftDrawSetClipRectangles(xw.draw, winx, winy, &r, 1);
 
 	/* Render the glyphs. */
-	XftDrawGlyphFontSpec(xw.draw, fg, specs, len);
+	if (base.mode & ATTR_BOXDRAW) {
+		BoxCtx bc;
+
+		bc.y = winy;
+		bc.col = fg;
+		for (i = 0; i < len; i++) {
+			bc.x = winx + i * win.cw;
+			boxdraw(specs[i].glyph, win.cw, win.ch, xboxfill, &bc);
+		}
+	} else {
+		XftDrawGlyphFontSpec(xw.draw, fg, specs, len);
+	}
 
 	/* Render underline and strikethrough. */
 	if (base.mode & ATTR_UNDERLINE) {
@@ -1636,6 +1686,8 @@ xdrawglyph(Glyph g, int x, int y)
 	int numspecs;
 	XftGlyphFontSpec spec;
 
+	if (xisboxdraw(g))
+		g.mode |= ATTR_BOXDRAW;
 	numspecs = xmakeglyphfontspecs(&spec, &g, 1, x, y);
 	xdrawglyphfontspecs(&spec, g, numspecs, x, y);
 }
@@ -1790,6 +1842,8 @@ xdrawline(Line line, int x1, int y1, int x2)
 		new = line[x];
 		if (new.mode == ATTR_WDUMMY)
 			continue;
+		if (xisboxdraw(new))
+			new.mode |= ATTR_BOXDRAW;
 		/*
 		 * Selection coordinates (sel.nb/sel.ne) are kept in screen
 		 * space by selscroll(), so y1 — the visible row — is the

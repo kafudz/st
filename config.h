@@ -1,8 +1,23 @@
 /* See LICENSE file for copyright and license details. */
 /* appearance
  * font: see http://freedesktop.org/software/fontconfig/fontconfig-user.html
+ *
+ * Sharpness notes:
+ *  - The family list is an ordered fallback chain.  Symbols Nerd Font Mono
+ *    supplies icon glyphs when the primary font lacks them.
+ *  - "autohint=true" is deliberately NOT set: it forces FreeType's generic
+ *    auto-hinter, which distorts Nerd Font glyphs.  hintslight snaps stems
+ *    vertically only, which keeps shapes true and text crisp.
+ *  - Box drawing, block and braille characters bypass the font entirely and
+ *    are drawn pixel-exact (see boxdraw.h).
+ *  - For LCD subpixel text append ":rgba=rgb" (or bgr / vrgb / vbgr to match
+ *    your panel).  Leave it out on HiDPI screens or if you see colour fringes.
+ *  - For the sharpest stems on a low-DPI screen try hintstyle=hintfull.
  */
-static char *font = "VictorMono Nerd Font:pixelsize=14:antialias=true:autohint=true";
+static char *font = "VictorMono Nerd Font,JetBrainsMono Nerd Font,"
+                    "Symbols Nerd Font Mono,DejaVu Sans Mono"
+                    ":pixelsize=14:antialias=true:hinting=true"
+                    ":hintstyle=hintslight:lcdfilter=lcddefault";
 static int borderpx = 10;
 
 /*
@@ -30,7 +45,7 @@ static float chscale = 1.0;
  * word delimiter string
  * More advanced example: L" `'\"()[]{}"
  */
-wchar_t *worddelimiters = L" ";
+wchar_t *worddelimiters = L" `'\"()[]{}<>|";
 
 /* selection timeouts (in milliseconds) */
 static unsigned int doubleclicktimeout = 300;
@@ -82,33 +97,33 @@ unsigned int tabspaces = 8; /* must be > 0 */
  * Terminal colors (16 first used in escape sequence)
  */
 static const char *colorname[] = {
-	/* 8 normal colors */
-	"black",
-	"red3",
-	"green3",
-	"yellow3",
-	"blue2",
-	"magenta3",
-	"cyan3",
-	"gray90",
+	/* Tokyo Night: 8 normal colors */
+	"#15161e",   /* 0 black   */
+	"#f7768e",   /* 1 red     */
+	"#9ece6a",   /* 2 green   */
+	"#e0af68",   /* 3 yellow  */
+	"#7aa2f7",   /* 4 blue    */
+	"#bb9af7",   /* 5 magenta */
+	"#7dcfff",   /* 6 cyan    */
+	"#a9b1d6",   /* 7 white   */
 
 	/* 8 bright colors */
-	"gray50",
-	"red",
-	"green",
-	"yellow",
-	"#5c5cff",
-	"magenta",
-	"cyan",
-	"white",
+	"#414868",   /* 8  bright black (comments stay readable) */
+	"#ff899d",   /* 9  bright red     */
+	"#9fe044",   /* 10 bright green   */
+	"#faba4a",   /* 11 bright yellow  */
+	"#8db0ff",   /* 12 bright blue    */
+	"#c7a9ff",   /* 13 bright magenta */
+	"#a4daff",   /* 14 bright cyan    */
+	"#c0caf5",   /* 15 bright white   */
 
 	[255] = 0,
 
 	/* more colors can be added after 255 to use with DefaultXX */
-	"#cccccc",   /* 256: defaultcs  (cursor)           */
-	"#555555",   /* 257: defaultrcs (reverse cursor)   */
-	"gray90",    /* 258: defaultfg (foreground)        */
-	"#101113",   /* 259: defaultbg (background)        */
+	"#c0caf5",   /* 256: defaultcs  (cursor)           */
+	"#bb9af7",   /* 257: defaultrcs (reverse cursor)   */
+	"#c0caf5",   /* 258: defaultfg (foreground)        */
+	"#1a1b26",   /* 259: defaultbg (background)        */
 };
 
 /*
@@ -122,8 +137,10 @@ static unsigned int defaultrcs = 257;
 
 /*
  * Default style of cursor
+ * 0/1: blinking block   2: steady block   3: blinking underline
+ * 4: steady underline   5: blinking bar   6: steady bar   7: snowman
  */
-static unsigned int cursorshape = 3;
+static unsigned int cursorshape = 5;
 static Rune stcursor = 0x2603; /* snowman ("☃") */
 
 /*

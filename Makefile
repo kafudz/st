@@ -16,7 +16,7 @@ config.h:
 	$(CC) $(STCFLAGS) -c $<
 
 st.o: config.h st.h win.h
-x.o: arg.h config.h st.h win.h
+x.o: arg.h boxdraw.h config.h st.h win.h
 
 $(OBJ): config.h config.mk
 
@@ -24,13 +24,20 @@ st: $(OBJ)
 	$(CC) -o $@ $(OBJ) $(STLDFLAGS)
 
 clean:
-	rm -f st $(OBJ) st-$(VERSION).tar.gz
+	rm -f st $(OBJ) st-$(VERSION).tar.gz tests/boxdraw_test
+
+# Unit tests for the pixel-exact box drawing code; needs no X server.
+test: tests/boxdraw_test.c boxdraw.h
+	$(CC) -std=c99 -pedantic -Wall -Wextra -O2 $(STCPPFLAGS) -I. \
+		-o tests/boxdraw_test tests/boxdraw_test.c -lm
+	tests/boxdraw_test
 
 dist: clean
 	mkdir -p st-$(VERSION)
 	cp -R FAQ LEGACY TODO LICENSE Makefile README.md config.mk\
-		config.def.h st.info st.1 arg.h st.h win.h $(SRC)\
+		config.def.h st.info st.1 arg.h st.h win.h boxdraw.h $(SRC)\
 		st-$(VERSION)
+	cp -R tests st-$(VERSION)
 	tar -cf - st-$(VERSION) | gzip > st-$(VERSION).tar.gz
 	rm -rf st-$(VERSION)
 
@@ -48,4 +55,4 @@ uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/st
 	rm -f $(DESTDIR)$(MANPREFIX)/man1/st.1
 
-.PHONY: all clean dist install uninstall
+.PHONY: all clean dist install uninstall test
