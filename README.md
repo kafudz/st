@@ -57,7 +57,7 @@ Feel free to read/copy it, but expect to edit the source (especially `config.h`)
 - **Crisper text**: no forced FreeType auto-hinter, light hinting, an ordered
   font fallback chain with Nerd Font symbols (see the comment above `font` in
   `config.h` for subpixel / hintfull options).
-- **Tokyo Night palette** instead of raw X11 color names (`blue2` is `#0000ee`,
+- **GitHub Dark palette** instead of raw X11 color names (`blue2` is `#0000ee`,
   which is unreadable on dark backgrounds), a bar cursor, and word delimiters
   that stop at quotes and brackets on double-click.
 - `Build_Install.sh` works on apt, dnf, pacman, zypper and apk, only installs

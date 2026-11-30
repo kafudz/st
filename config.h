@@ -97,33 +97,33 @@ unsigned int tabspaces = 8; /* must be > 0 */
  * Terminal colors (16 first used in escape sequence)
  */
 static const char *colorname[] = {
-	/* Tokyo Night: 8 normal colors */
-	"#15161e",   /* 0 black   */
-	"#f7768e",   /* 1 red     */
-	"#9ece6a",   /* 2 green   */
-	"#e0af68",   /* 3 yellow  */
-	"#7aa2f7",   /* 4 blue    */
-	"#bb9af7",   /* 5 magenta */
-	"#7dcfff",   /* 6 cyan    */
-	"#a9b1d6",   /* 7 white   */
+	/* GitHub Dark: 8 normal colors */
+	"#484f58",   /* 0 black   */
+	"#ff7b72",   /* 1 red     */
+	"#3fb950",   /* 2 green   */
+	"#d29922",   /* 3 yellow  */
+	"#58a6ff",   /* 4 blue    */
+	"#bc8cff",   /* 5 magenta */
+	"#39c5cf",   /* 6 cyan    */
+	"#b1bac4",   /* 7 white   */
 
 	/* 8 bright colors */
-	"#414868",   /* 8  bright black (comments stay readable) */
-	"#ff899d",   /* 9  bright red     */
-	"#9fe044",   /* 10 bright green   */
-	"#faba4a",   /* 11 bright yellow  */
-	"#8db0ff",   /* 12 bright blue    */
-	"#c7a9ff",   /* 13 bright magenta */
-	"#a4daff",   /* 14 bright cyan    */
-	"#c0caf5",   /* 15 bright white   */
+	"#6e7681",   /* 8  bright black (comments stay readable) */
+	"#ffa198",   /* 9  bright red     */
+	"#56d364",   /* 10 bright green   */
+	"#e3b341",   /* 11 bright yellow  */
+	"#79c0ff",   /* 12 bright blue    */
+	"#d2a8ff",   /* 13 bright magenta */
+	"#56d4dd",   /* 14 bright cyan    */
+	"#f0f6fc",   /* 15 bright white   */
 
 	[255] = 0,
 
 	/* more colors can be added after 255 to use with DefaultXX */
-	"#c0caf5",   /* 256: defaultcs  (cursor)           */
-	"#bb9af7",   /* 257: defaultrcs (reverse cursor)   */
-	"#c0caf5",   /* 258: defaultfg (foreground)        */
-	"#1a1b26",   /* 259: defaultbg (background)        */
+	"#58a6ff",   /* 256: defaultcs  (cursor)           */
+	"#d2a8ff",   /* 257: defaultrcs (reverse cursor)   */
+	"#c9d1d9",   /* 258: defaultfg (foreground)        */
+	"#0d1117",   /* 259: defaultbg (background)        */
 };
 
 /*
