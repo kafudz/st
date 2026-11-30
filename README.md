@@ -57,9 +57,12 @@ Feel free to read/copy it, but expect to edit the source (especially `config.h`)
 - **Crisper text**: no forced FreeType auto-hinter, light hinting, an ordered
   font fallback chain with Nerd Font symbols (see the comment above `font` in
   `config.h` for subpixel / hintfull options).
-- **GitHub Dark palette** instead of raw X11 color names (`blue2` is `#0000ee`,
-  which is unreadable on dark backgrounds), a bar cursor, and word delimiters
-  that stop at quotes and brackets on double-click.
+- **Midnight Slate palette** on a `#121314` background instead of raw X11 color
+  names (`blue2` is `#0000ee`, which is unreadable on dark backgrounds). Every
+  color is contrast-checked against the backdrop: accents clear 6.7:1, dim
+  gray clears 5:1, foreground is 13.5:1, and the cursor uses dark glyph text.
+  Also includes a bar cursor and word delimiters that stop at quotes and
+  brackets on double-click.
 - `Build_Install.sh` works on apt, dnf, pacman, zypper and apk, only installs
   packages that are missing, uses `sudo` only when the target needs it
   (`PREFIX=$HOME/.local ./Build_Install.sh` needs none), and runs the tests.

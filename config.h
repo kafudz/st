@@ -97,33 +97,33 @@ unsigned int tabspaces = 8; /* must be > 0 */
  * Terminal colors (16 first used in escape sequence)
  */
 static const char *colorname[] = {
-	/* GitHub Dark: 8 normal colors */
-	"#484f58",   /* 0 black   */
-	"#ff7b72",   /* 1 red     */
-	"#3fb950",   /* 2 green   */
-	"#d29922",   /* 3 yellow  */
-	"#58a6ff",   /* 4 blue    */
-	"#bc8cff",   /* 5 magenta */
-	"#39c5cf",   /* 6 cyan    */
-	"#b1bac4",   /* 7 white   */
+	/* Midnight Slate: 8 normal colors, tuned for the #121314 backdrop */
+	"#4d545c",   /* 0 black   (dim slate, still readable as a surface) */
+	"#f87171",   /* 1 red     */
+	"#6ece8f",   /* 2 green   */
+	"#e5c07b",   /* 3 yellow  */
+	"#6cb6ff",   /* 4 blue    */
+	"#c792ea",   /* 5 magenta */
+	"#56d4dd",   /* 6 cyan    */
+	"#ccd3da",   /* 7 white   */
 
 	/* 8 bright colors */
-	"#6e7681",   /* 8  bright black (comments stay readable) */
-	"#ffa198",   /* 9  bright red     */
-	"#56d364",   /* 10 bright green   */
-	"#e3b341",   /* 11 bright yellow  */
-	"#79c0ff",   /* 12 bright blue    */
-	"#d2a8ff",   /* 13 bright magenta */
-	"#56d4dd",   /* 14 bright cyan    */
-	"#f0f6fc",   /* 15 bright white   */
+	"#7e8893",   /* 8  bright black (comments stay readable) */
+	"#ff9e91",   /* 9  bright red     */
+	"#9ae6a7",   /* 10 bright green   */
+	"#f7d68a",   /* 11 bright yellow  */
+	"#9ecbff",   /* 12 bright blue    */
+	"#dfabff",   /* 13 bright magenta */
+	"#8fe4ec",   /* 14 bright cyan    */
+	"#f5f7fa",   /* 15 bright white   */
 
 	[255] = 0,
 
 	/* more colors can be added after 255 to use with DefaultXX */
-	"#58a6ff",   /* 256: defaultcs  (cursor)           */
-	"#d2a8ff",   /* 257: defaultrcs (reverse cursor)   */
-	"#c9d1d9",   /* 258: defaultfg (foreground)        */
-	"#0d1117",   /* 259: defaultbg (background)        */
+	"#6cb6ff",   /* 256: defaultcs  (cursor, dark glyph text on top) */
+	"#121314",   /* 257: defaultrcs (reverse cursor, matches canvas)  */
+	"#d7dce1",   /* 258: defaultfg (foreground)        */
+	"#121314",   /* 259: defaultbg (background)        */
 };
 
 /*
