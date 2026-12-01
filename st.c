@@ -837,6 +837,12 @@ ttynew(const char *line, char *cmd, const char *out, char **args)
 		close(s);
 		cmdfd = m;
 		signal(SIGCHLD, sigchld);
+		/*
+		 * The shell may have exited before the handler was installed;
+		 * that SIGCHLD is lost (default action is ignore), which would
+		 * leave a defunct child and a hung st. Reap it now if so.
+		 */
+		sigchld(0);
 		break;
 	}
 	return cmdfd;
