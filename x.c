@@ -1455,6 +1455,13 @@ xmakeglyphfontspecs(XftGlyphFontSpec *specs, const Glyph *glyphs, int len, int x
 			FcPatternAddCharSet(fcpattern, FC_CHARSET,
 					fccharset);
 			FcPatternAddBool(fcpattern, FC_SCALABLE, 1);
+#ifdef FC_COLOR
+			/*
+			 * Xft cannot draw color bitmap/COLR fonts (old versions
+			 * even crash); pick a monochrome font for the glyph.
+			 */
+			FcPatternAddBool(fcpattern, FC_COLOR, FcFalse);
+#endif
 
 			FcConfigSubstitute(0, fcpattern,
 					FcMatchPattern);
@@ -1508,7 +1515,7 @@ xdrawglyphfontspecs(const XftGlyphFontSpec *specs, Glyph base, int len, int x, i
 {
 	int charlen = len * ((base.mode & ATTR_WIDE) ? 2 : 1);
 	int winx = win.hborderpx + x * win.cw, winy = win.vborderpx + y * win.ch,
-	    width = charlen * win.cw;
+	    width = charlen * win.cw, linew, uly;
 	Color *fg, *bg, *temp, revfg, revbg, truefg, truebg, faintfg;
 	XRenderColor colfg, colbg;
 	XRectangle r;
@@ -1653,15 +1660,21 @@ xdrawglyphfontspecs(const XftGlyphFontSpec *specs, Glyph base, int len, int x, i
 		XftDrawGlyphFontSpec(xw.draw, fg, specs, len);
 	}
 
-	/* Render underline and strikethrough. */
+	/*
+	 * Render underline and strikethrough. The line thickness scales with
+	 * the cell height so decorations stay proportional on large fonts, and
+	 * the underline is kept inside the cell.
+	 */
+	linew = MAX(1, (win.ch + 8) / 16);
 	if (base.mode & ATTR_UNDERLINE) {
-		XftDrawRect(xw.draw, fg, winx, winy + dc.font.ascent * chscale + 1,
-				width, 1);
+		uly = MIN(dc.font.ascent * chscale + 1, win.ch - linew);
+		XftDrawRect(xw.draw, fg, winx, winy + uly, width, linew);
 	}
 
 	if (base.mode & ATTR_STRUCK) {
-		XftDrawRect(xw.draw, fg, winx, winy + 2 * dc.font.ascent * chscale / 3,
-				width, 1);
+		XftDrawRect(xw.draw, fg, winx,
+				winy + 2 * dc.font.ascent * chscale / 3 - linew / 2,
+				width, linew);
 	}
 
 	/* Reset clip to none. */
