@@ -10,8 +10,8 @@ MANPREFIX = $(PREFIX)/share/man
 PKG_CONFIG = pkg-config
 
 # includes and libs
-INCS = `$(PKG_CONFIG) --cflags x11 xft fontconfig freetype2`
-LIBS = -lm -lrt -lutil `$(PKG_CONFIG) --libs x11 xft fontconfig freetype2`
+INCS = `$(PKG_CONFIG) --cflags x11 xft xrender fontconfig freetype2`
+LIBS = -lm -lrt -lutil `$(PKG_CONFIG) --libs x11 xft xrender fontconfig freetype2`
 
 # flags
 # NOTE: The backslashes before the quotes are strictly required!

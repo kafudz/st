@@ -62,6 +62,7 @@ static void ttysend(const Arg *);
 
 /* config.h for applying patches and the configuration. */
 #include "boxdraw.h"
+#include "emoji.h"
 #include "config.h"
 
 /* XEMBED messages */
@@ -250,6 +251,7 @@ static Fontcache *frc = NULL;
 static int frclen = 0;
 static int frccap = 0;
 static char *usedfont = NULL;
+static int xemoji = 0;	/* colour emoji font loaded (see emoji.h) */
 static double usedfontsize = 0;
 static double defaultfontsize = 0;
 
@@ -811,6 +813,7 @@ xresize(int col, int row)
 	win.tw = col * win.cw;
 	win.th = row * win.ch;
 
+	emoji_dest_reset(xw.dpy);
 	XFreePixmap(xw.dpy, xw.buf);
 	xw.buf = XCreatePixmap(xw.dpy, xw.win, win.w, win.h,
 			DefaultDepth(xw.dpy, xw.scr));
@@ -1274,6 +1277,14 @@ xinit(int cols, int rows)
 	/* Xft rendering context */
 	xw.draw = XftDrawCreate(xw.dpy, xw.buf, xw.vis, xw.cmap);
 
+	/* colour emoji */
+	if (emojifont && *emojifont) {
+		xemoji = emoji_init(xw.dpy, emojifont) == 0;
+		if (!xemoji)
+			fprintf(stderr, "st: colour emoji font '%s' not usable; "
+			        "emoji use the regular fonts\n", emojifont);
+	}
+
 	/* input methods */
 	if (!ximopen(xw.dpy)) {
 		XRegisterIMInstantiateCallback(xw.dpy, NULL, NULL, NULL,
@@ -1327,6 +1338,20 @@ static int
 xisboxdraw(Glyph g)
 {
 	return !(g.mode & ATTR_WIDE) && boxdraw_isbox(g.u);
+}
+
+/*
+ * A glyph is drawn as colour emoji when it is in an emoji block, the colour
+ * font has it and the user's primary font does not: fonts the user chose
+ * keep control of the symbols they provide.
+ */
+static int
+xisemoji(Glyph g)
+{
+	if (!xemoji || (g.mode & ATTR_WDUMMY) || boxdraw_isbox(g.u))
+		return 0;
+	return emoji_candidate(g.u) && emoji_has(g.u) &&
+	       !XftCharIndex(xw.dpy, dc.font.match, g.u);
 }
 
 static void
@@ -1387,6 +1412,17 @@ xmakeglyphfontspecs(XftGlyphFontSpec *specs, const Glyph *glyphs, int len, int x
 		 * consistent, but carry the rune instead of a glyph index.
 		 */
 		if (!(mode & ATTR_WIDE) && boxdraw_isbox(rune)) {
+			specs[numspecs].font = font->match;
+			specs[numspecs].glyph = rune;
+			specs[numspecs].x = (short)xp;
+			specs[numspecs].y = (short)yp;
+			xp += runewidth;
+			numspecs++;
+			continue;
+		}
+
+		/* Colour emoji: one spec per cell carrying the rune. */
+		if (xisemoji(glyphs[i])) {
 			specs[numspecs].font = font->match;
 			specs[numspecs].glyph = rune;
 			specs[numspecs].x = (short)xp;
@@ -1656,6 +1692,17 @@ xdrawglyphfontspecs(const XftGlyphFontSpec *specs, Glyph base, int len, int x, i
 			bc.x = winx + i * win.cw;
 			boxdraw(specs[i].glyph, win.cw, win.ch, xboxfill, &bc);
 		}
+	} else if (base.mode & ATTR_EMOJI) {
+		/* colour glyphs ignore fg; hidden text must stay hidden */
+		if (!(base.mode & ATTR_INVISIBLE) &&
+		    !((base.mode & ATTR_BLINK) && (win.mode & MODE_BLINK))) {
+			Picture dst = emoji_dest(xw.dpy, xw.buf, xw.vis);
+			int cw = win.cw * ((base.mode & ATTR_WIDE) ? 2 : 1);
+
+			for (i = 0; i < len; i++)
+				emoji_draw(xw.dpy, xw.win, dst, specs[i].glyph,
+				           specs[i].x, winy, cw, win.ch);
+		}
 	} else {
 		XftDrawGlyphFontSpec(xw.draw, fg, specs, len);
 	}
@@ -1701,6 +1748,8 @@ xdrawglyph(Glyph g, int x, int y)
 
 	if (xisboxdraw(g))
 		g.mode |= ATTR_BOXDRAW;
+	else if (xisemoji(g))
+		g.mode |= ATTR_EMOJI;
 	numspecs = xmakeglyphfontspecs(&spec, &g, 1, x, y);
 	xdrawglyphfontspecs(&spec, g, numspecs, x, y);
 }
@@ -1857,6 +1906,8 @@ xdrawline(Line line, int x1, int y1, int x2)
 			continue;
 		if (xisboxdraw(new))
 			new.mode |= ATTR_BOXDRAW;
+		else if (xisemoji(new))
+			new.mode |= ATTR_EMOJI;
 		/*
 		 * Selection coordinates (sel.nb/sel.ne) are kept in screen
 		 * space by selscroll(), so y1 — the visible row — is the

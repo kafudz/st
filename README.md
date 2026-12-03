@@ -54,6 +54,12 @@ Feel free to read/copy it, but expect to edit the source (especially `config.h`)
   aligned to the cell grid instead of using font outlines. Lines meet exactly
   at cell edges (no seams or blur) at every font size, which is what makes TUI
   borders, `htop`/`btop` graphs, `tree` output and braille plots look sharp.
+- **Full-colour emoji** (`emoji.h`): emoji are rendered in colour from a colour
+  font (default `Noto Color Emoji`, set `emojifont` in `config.h`, `NULL` to
+  disable), scaled to the cell with a box filter and composited with XRender,
+  so they are sharp at any font size and never go through Xft, which cannot
+  draw them. Zero-width joiners and variation selectors no longer leave stray
+  cells behind. Needs `libxrender` to build.
 - **Crisper text**: no forced FreeType auto-hinter, light hinting, an ordered
   font fallback chain with Nerd Font symbols (see the comment above `font` in
   `config.h` for subpixel / hintfull options).

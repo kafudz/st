@@ -16,7 +16,7 @@ config.h:
 	$(CC) $(STCFLAGS) -c $<
 
 st.o: config.h st.h win.h
-x.o: arg.h boxdraw.h config.h st.h win.h
+x.o: arg.h boxdraw.h emoji.h config.h st.h win.h
 
 $(OBJ): config.h config.mk
 
@@ -24,18 +24,23 @@ st: $(OBJ)
 	$(CC) -o $@ $(OBJ) $(STLDFLAGS)
 
 clean:
-	rm -f st $(OBJ) st-$(VERSION).tar.gz tests/boxdraw_test
+	rm -f st $(OBJ) st-$(VERSION).tar.gz tests/boxdraw_test tests/emoji_test
 
-# Unit tests for the pixel-exact box drawing code; needs no X server.
-test: tests/boxdraw_test.c boxdraw.h
+# Unit tests. boxdraw needs no X server; the emoji test needs one with RENDER
+# (e.g. xvfb-run make test) and a colour emoji font, and skips itself without.
+test: tests/boxdraw_test.c boxdraw.h tests/emoji_test.c emoji.h
 	$(CC) -std=c99 -pedantic -Wall -Wextra -O2 $(STCPPFLAGS) -I. \
 		-o tests/boxdraw_test tests/boxdraw_test.c -lm
 	tests/boxdraw_test
+	$(CC) -std=c99 -pedantic -Wall -Wextra -Wno-unused-function -O2 \
+		$(STCPPFLAGS) $(INCS) -I. -o tests/emoji_test \
+		tests/emoji_test.c $(LIBS)
+	tests/emoji_test
 
 dist: clean
 	mkdir -p st-$(VERSION)
 	cp -R FAQ LEGACY TODO LICENSE Makefile README.md config.mk\
-		config.def.h st.info st.1 arg.h st.h win.h boxdraw.h $(SRC)\
+		config.def.h st.info st.1 arg.h st.h win.h boxdraw.h emoji.h $(SRC)\
 		st-$(VERSION)
 	cp -R tests st-$(VERSION)
 	tar -cf - st-$(VERSION) | gzip > st-$(VERSION).tar.gz

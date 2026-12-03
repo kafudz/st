@@ -30,7 +30,7 @@ deps_present() {
 	command -v make >/dev/null 2>&1 &&
 	command -v tic >/dev/null 2>&1 &&
 	command -v pkg-config >/dev/null 2>&1 &&
-	pkg-config --exists x11 xft fontconfig freetype2
+	pkg-config --exists x11 xft xrender fontconfig freetype2
 }
 
 install_deps() {
@@ -40,22 +40,22 @@ install_deps() {
 		apt-cache show libfreetype-dev >/dev/null 2>&1 && ft=libfreetype-dev
 		as_root apt-get update
 		as_root apt-get install -y build-essential pkg-config ncurses-bin \
-			libx11-dev libxft-dev libfontconfig1-dev "$ft"
+			libx11-dev libxft-dev libxrender-dev libfontconfig1-dev "$ft"
 	elif command -v dnf >/dev/null 2>&1; then
 		as_root dnf install -y gcc make pkgconf-pkg-config ncurses \
-			libX11-devel libXft-devel fontconfig-devel freetype-devel
+			libX11-devel libXft-devel libXrender-devel fontconfig-devel freetype-devel
 	elif command -v pacman >/dev/null 2>&1; then
 		as_root pacman -S --needed --noconfirm base-devel pkgconf ncurses \
-			libx11 libxft fontconfig freetype2
+			libx11 libxft libxrender fontconfig freetype2
 	elif command -v zypper >/dev/null 2>&1; then
 		as_root zypper --non-interactive install gcc make pkg-config ncurses-utils \
-			libX11-devel libXft-devel fontconfig-devel freetype2-devel
+			libX11-devel libXft-devel libXrender-devel fontconfig-devel freetype2-devel
 	elif command -v apk >/dev/null 2>&1; then
 		as_root apk add build-base pkgconf ncurses \
-			libx11-dev libxft-dev fontconfig-dev freetype-dev
+			libx11-dev libxft-dev libxrender-dev fontconfig-dev freetype-dev
 	else
 		die "unknown package manager; install a C compiler, make, pkg-config, ncurses (tic)
-       and the development files for x11, xft, fontconfig and freetype2, then re-run."
+       and the development files for x11, xft, xrender, fontconfig and freetype2, then re-run."
 	fi
 }
 
@@ -67,7 +67,7 @@ else
 	deps_present || die "dependencies are still missing after installation."
 fi
 
-say "Running unit tests (pixel-exact box drawing)..."
+say "Running unit tests (box drawing; emoji if an X server is available)..."
 make test
 
 say "Cleaning previous build..."
@@ -87,6 +87,11 @@ fi
 if command -v fc-list >/dev/null 2>&1 && ! fc-list | grep -qi 'Nerd Font'; then
 	warn "no Nerd Font found; icons and powerline glyphs will be missing."
 	warn "install e.g. VictorMono Nerd Font or JetBrainsMono Nerd Font (see config.h)."
+fi
+
+if command -v fc-list >/dev/null 2>&1 && [ -z "$(fc-list ':color=true' family 2>/dev/null)" ]; then
+	warn "no colour emoji font found; emoji will use the regular fonts."
+	warn "install one, e.g. Noto Color Emoji (fonts-noto-color-emoji / noto-fonts-emoji)."
 fi
 
 say "Done. Run: st"

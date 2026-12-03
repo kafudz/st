@@ -9,6 +9,18 @@ static char *font = "Liberation Mono:pixelsize=12:antialias=true:autohint=true";
 static int borderpx = 2;
 
 /*
+ * Full-colour emoji.  Xft cannot draw colour bitmap fonts, so st renders them
+ * itself (FreeType + XRender, see emoji.h), scaled to the cell: two cells wide
+ * for wide emoji.  This must be the family name of a colour font known to
+ * fontconfig, e.g. "Noto Color Emoji" (fonts-noto-color-emoji / noto-fonts-emoji).
+ * Symbols your primary font already provides keep using that font.  Set to
+ * NULL to disable; if the font is missing st falls back to the regular fonts.
+ * Zero-width joiners and variation selectors are ignored, so sequences such as
+ * family or skin-tone emoji show their parts side by side.
+ */
+static char *emojifont = "Noto Color Emoji";
+
+/*
  * What program is execed by st depends of these precedence rules:
  * 1: program passed with -e
  * 2: scroll and/or utmp

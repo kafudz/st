@@ -2794,6 +2794,14 @@ check_control_code:
 		 */
 		return;
 	}
+	/*
+	 * Zero-width joiner and variation selectors (emoji sequences) have no
+	 * cell of their own; storing them would overwrite the next cell and
+	 * show a stray glyph until the following character replaces it.
+	 */
+	if (u == 0x200D || BETWEEN(u, 0xFE00, 0xFE0F))
+		return;
+
 	if (selected(term.c.x, term.c.y))
 		selclear();
 

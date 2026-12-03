@@ -1,5 +1,7 @@
 # build output
 /st
+/tests/boxdraw_test
+/tests/emoji_test
 *.o
 st-*.tar.gz
 
